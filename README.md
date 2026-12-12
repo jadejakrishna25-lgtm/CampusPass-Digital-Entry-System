@@ -149,11 +149,11 @@ Academic Project – Digital Entry & Crowd Management System
 ## Application Screenshots
 
 ### 1. Student Registration Page
-![CampusPass Registration](static/registration.png)
+![CampusPass Registration](static/Registration.png)
 
 ### 2. QR Scanner – Successful Entry
-![CampusPass QR Scanner](static/scanner.png)
+![CampusPass QR Scanner](static/Scanner.png)
 
 ### 3. Organizer Dashboard
-![CampusPass Dashboard](static/dashboard.png)
+![CampusPass Dashboard](static/Dashboard.png)
 
