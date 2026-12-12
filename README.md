@@ -144,3 +144,16 @@ Academic Project – Digital Entry & Crowd Management System
 ---
 
 **CampusPass – Making College Event Entry Smarter and Simpler.**
+
+
+## Application Screenshots
+
+### 1. Student Registration Page
+![CampusPass Registration](static/registration.png)
+
+### 2. QR Scanner – Successful Entry
+![CampusPass QR Scanner](static/scanner.png)
+
+### 3. Organizer Dashboard
+![CampusPass Dashboard](static/dashboard.png)
+
