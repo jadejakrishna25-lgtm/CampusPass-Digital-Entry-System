@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPass - Student Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #fff1e6, #ffe0cc);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #e85d04;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 8px;
+            background: #e85d04;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #c94c00;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 20px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 18px;
+            background: #16803c;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>CampusPass</h1>
+    <p class="subtitle">Digital Entry & Crowd Management System</p>
+
+    <form id="registerForm">
+
+        <label for="college_id">College ID</label>
+        <input
+            type="text"
+            id="college_id"
+            placeholder="Enter your college ID"
+            required
+        >
+
+        <label for="student_name">Student Name</label>
+        <input
+            type="text"
+            id="student_name"
+            placeholder="Enter your full name"
+            required
+        >
+
+        <label for="sub_event">Select Sub-Event</label>
+        <select id="sub_event" required>
+            <option value="">Choose an event</option>
+            <option value="Technical Quiz">Technical Quiz</option>
+            <option value="Coding Competition">Coding Competition</option>
+            <option value="Project Exhibition">Project Exhibition</option>
+            <option value="Cultural Event">Cultural Event</option>
+        </select>
+
+        <button type="submit" id="registerButton">
+            Register Now
+        </button>
+
+    </form>
+
+    <div id="message"></div>
+
+</div>
+
+<script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("registerButton");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        button.disabled = true;
+        button.textContent = "Registering...";
+        message.textContent = "";
+
+        const studentData = {
+            college_id: document.getElementById("college_id").value.trim(),
+            student_name: document.getElementById("student_name").value.trim(),
+            sub_event: document.getElementById("sub_event").value
+        };
+
+        try {
+
+            const response = await fetch("/api/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(studentData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.detail || "Registration failed.");
+            }
+
+            message.className = "success";
+
+            message.innerHTML =
+                "<strong>" + result.message + "</strong><br>" +
+                "Student: " + studentData.student_name + "<br>" +
+                "Your CampusPass is ready!" +
+                '<br><a class="download-link" href="' +
+                result.download_url +
+                '">Download PDF Pass</a>';
+
+            form.reset();
+
+        } catch (error) {
+
+            message.className = "error";
+            message.textContent = error.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Register Now";
+
+        }
+
+    });
+</script>
+
+</body>
+</html>

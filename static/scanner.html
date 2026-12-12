@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPass - QR Scanner</title>
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #fff1e6, #ffe0cc);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+
+        h1 {
+            color: #e85d04;
+        }
+
+        #reader {
+            width: 100%;
+            margin: 20px auto;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #e85d04;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        button:hover {
+            background: #c94c00;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 10px;
+            line-height: 1.7;
+            display: none;
+        }
+
+        .valid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .used {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .invalid, .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .info {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>CampusPass QR Scanner</h1>
+
+    <p class="info">
+        Volunteer Entry Verification System
+    </p>
+
+    <div id="reader"></div>
+
+    <div id="result"></div>
+
+    <button id="restartButton" style="display:none;">
+        Scan Another Pass
+    </button>
+
+</div>
+
+<script>
+    const resultBox = document.getElementById("result");
+    const restartButton = document.getElementById("restartButton");
+
+    let scanner = null;
+    let processing = false;
+
+    function showResult(data, className) {
+
+        resultBox.className = className;
+        resultBox.style.display = "block";
+
+        resultBox.textContent = "";
+
+        const heading = document.createElement("h2");
+        heading.textContent = data.status;
+
+        const message = document.createElement("p");
+        message.textContent = data.message;
+
+        resultBox.appendChild(heading);
+        resultBox.appendChild(message);
+
+        if (data.student_name) {
+            const details = document.createElement("p");
+            details.textContent =
+                "Student: " + data.student_name +
+                " | College ID: " + data.college_id +
+                " | Event: " + data.sub_event;
+
+            resultBox.appendChild(details);
+        }
+    }
+
+    async function onScanSuccess(decodedText) {
+
+        if (processing) return;
+
+        processing = true;
+
+        try {
+            await scanner.clear();
+
+            const response = await fetch("/api/scan", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    qr_token: decodedText
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.status === "VALID") {
+                showResult(data, "valid");
+            }
+            else if (data.status === "ALREADY_USED") {
+                showResult(data, "used");
+            }
+            else {
+                showResult(data, "invalid");
+            }
+
+        } catch (error) {
+
+            showResult({
+                status: "ERROR",
+                message: "Could not verify the pass. Please try again."
+            }, "error");
+
+        }
+
+        restartButton.style.display = "inline-block";
+    }
+
+    function startScanner() {
+
+        processing = false;
+
+        resultBox.style.display = "none";
+        restartButton.style.display = "none";
+
+        scanner = new Html5QrcodeScanner(
+            "reader",
+            {
+                fps: 10,
+                qrbox: { width: 250, height: 250 }
+            },
+            false
+        );
+
+        scanner.render(onScanSuccess);
+    }
+
+    restartButton.addEventListener("click", function() {
+        startScanner();
+    });
+
+    startScanner();
+</script>
+
+</body>
+</html>
